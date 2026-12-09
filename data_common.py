@@ -41,7 +41,7 @@ SOCIAL_AI = [
 AI_SITE = "https://fefcoaisolutions.com/"
 
 BRANDS = ["Ariston", "Lamborghini Calorclima", "Helien", "Jinko Solar", "LONGi", "Canadian Solar",
-          "Sungrow", "Growatt", "Deye", "SolarEdge", "Go Green", "Sync Energy", "SuitX", "EIRA by Inspire"]
+          "Sungrow", "Growatt", "Deye", "SolarEdge", "Go Green", "Sync Energy", "SuitX", "EIRA by Inspire", "PowerLink"]
 
 CATEGORIES = {
     "solar": {"en": "Solar energy", "ar": "الطاقة الشمسية"},

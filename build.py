@@ -6,6 +6,7 @@ from data_solar import SOLAR
 from data_water import WATER
 from data_mep import MEP
 from data_products import PRODUCT_GROUPS
+from data_powerlink import *
 
 OUT = os.path.join(os.path.dirname(__file__), "dist")
 BASE_PATH = os.environ.get("BASE_PATH", "").rstrip("/")
@@ -91,14 +92,14 @@ def org_schema():
          "areaServed": [{"@type": "Country", "name": "United Arab Emirates"}, "Dubai", "Sharjah", "Abu Dhabi", "Ajman", "Ras Al Khaimah", "Fujairah", "Umm Al Quwain"],
          "sameAs": [s[1] for s in SOCIAL if s[2] != "wa"],
          "subOrganization": {"@type": "Organization", "name": "FEFCO AI Solutions", "url": AI_SITE, "sameAs": [s[1] for s in SOCIAL_AI]},
-         "brand": [{"@type": "Brand", "name": b} for b in ["Lamborghini Calorclima", "Ariston", "Go Green", "SuitX", "EIRA"]],
-         "knowsAbout": ["Solar PV installation", "Shams Dubai net metering", "Solar water heaters", "Solar water heater repair", "Battery energy storage", "EV charger installation", "Water filtration", "GRP water tanks", "Plumbing", "MEP maintenance", "Annual maintenance contracts", "Energy audits"],
+         "brand": [{"@type": "Brand", "name": b} for b in ["Lamborghini Calorclima", "Ariston", "Go Green", "SuitX", "EIRA", "PowerLink"]],
+         "knowsAbout": ["Solar PV installation", "Shams Dubai net metering", "Solar water heaters", "Solar water heater repair", "Battery energy storage", "EV charger installation", "Water filtration", "GRP water tanks", "Plumbing", "MEP maintenance", "Annual maintenance contracts", "Energy audits", "Diesel generators", "Gas generators and CHP", "Hybrid battery energy storage", "Lighting towers", "Diesel air compressors"],
          "contactPoint": [{"@type": "ContactPoint", "telephone": COMPANY["phone_main"], "contactType": "sales", "availableLanguage": ["English", "Arabic", "Hindi", "Urdu"], "areaServed": "AE"},
                           {"@type": "ContactPoint", "telephone": COMPANY["phone_main"], "contactType": "emergency", "hoursAvailable": "Mo-Su 00:00-23:59"}]},
         {"@type": "WebSite", "@id": DOMAIN + "/#web", "url": DOMAIN + "/", "name": "FEFCO Solutions", "inLanguage": ["en", "ar"], "publisher": {"@id": DOMAIN + "/#org"}}
       ]}
 
-def head(lang, title, desc, path, image=None, extra_ld=None):
+def head(lang, title, desc, path, image=None, extra_ld=None, keywords=None):
     alt = "ar" if lang == "en" else "en"
     ld = [org_schema()] + (extra_ld or [])
     return f'''<!doctype html>
@@ -108,7 +109,7 @@ def head(lang, title, desc, path, image=None, extra_ld=None):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
-<link rel="canonical" href="{absu(lang, path)}">
+{('<meta name="keywords" content="' + E(", ".join(keywords)) + '">\n') if keywords else ''}<link rel="canonical" href="{absu(lang, path)}">
 <link rel="alternate" hreflang="en" href="{absu('en', path)}">
 <link rel="alternate" hreflang="ar" href="{absu('ar', path)}">
 <link rel="alternate" hreflang="x-default" href="{absu('en', path)}">
@@ -134,7 +135,8 @@ def mega(lang):
         links = "".join(f'<a href="{url(lang, s["slug"])}">{E(s[lang]["nav"])}</a>' for s in SERVICES if s["cat"] == c)
         cols += f'<div><h4>{CATEGORIES[c][lang]}</h4>{links}</div>'
     u = UI[lang]
-    return cols + f'<div class="all"><span class="muted">{u["emergency"]}: <a href="tel:{COMPANY["phone_main"]}" dir="ltr">{COMPANY["phone_main_disp"]}</a></span><a href="{url(lang, "services")}">{u["all_services"]}</a></div>'
+    pl = f'<a class="mega-partner" href="{url(lang, PL_SLUG)}"><img src="{PL_IMG}powerlink-logo.png" alt="PowerLink" width="96" height="27" loading="lazy"><span>{E(PL[lang]["nav"])}</span></a>'
+    return cols + f'<div class="all">{pl}<span class="muted">{u["emergency"]}: <a href="tel:{COMPANY["phone_main"]}" dir="ltr">{COMPANY["phone_main_disp"]}</a></span><a href="{url(lang, "services")}">{u["all_services"]}</a></div>'
 
 def header(lang, path, current=""):
     u = UI[lang]; alt = "ar" if lang == "en" else "en"
@@ -156,7 +158,7 @@ def header(lang, path, current=""):
 <div class="drawer" role="dialog" aria-modal="true" aria-label="{u['menu']}"><div class="panel">
 <div class="top"><img src="/assets/fefco-solutions-logo.png" alt="FEFCO Solutions"><button class="burger" style="display:inline-flex" type="button" data-close-drawer aria-label="{u['close']}">{I['x']}</button></div>
 {drawer_cats}
-<a class="plain" href="{url(lang,'products')}">{u['products']}</a><a class="plain" href="{url(lang,'projects')}">{u['projects']}</a><a class="plain" href="{url(lang,'about')}">{u['about']}</a><a class="plain" href="{url(lang,'contact')}">{u['contact']}</a><a class="plain" href="{url(alt, path)}" lang="{alt}">{u['lang_switch']}</a>
+<a class="plain" href="{url(lang,'products')}">{u['products']}</a><a class="plain" href="{url(lang, PL_SLUG)}">{E(PL[lang]['nav'])}</a><a class="plain" href="{url(lang,'projects')}">{u['projects']}</a><a class="plain" href="{url(lang,'about')}">{u['about']}</a><a class="plain" href="{url(lang,'contact')}">{u['contact']}</a><a class="plain" href="{url(alt, path)}" lang="{alt}">{u['lang_switch']}</a>
 <div class="btns"><a class="btn btn-primary" href="#quote" data-close-drawer>{u['quote']}</a><a class="btn btn-wa" href="{wa_link()}" rel="noopener">{I['wa']}{u['whatsapp']}</a><a class="btn btn-ghost" href="tel:{COMPANY['phone_main']}">{I['phone']}<span dir="ltr">{COMPANY['phone_main_disp']}</span></a></div>
 </div></div>
 <main id="main">'''
@@ -164,6 +166,7 @@ def header(lang, path, current=""):
 def lead_form(lang, preselect=""):
     u = UI[lang]
     opts = "".join(f'<option{" selected" if s["slug"]==preselect else ""}>{E(s[lang]["nav"])}</option>' for s in SERVICES)
+    opts += f'<option{" selected" if preselect==PL_SLUG else ""}>{E(PL[lang]["nav"])}</option>'
     em = "".join(f"<option>{e}</option>" for e in u["emirates"])
     other = "أخرى" if lang == "ar" else "Other"
     return f'''<form class="lead-form" novalidate>
@@ -209,7 +212,7 @@ def footer(lang):
 </div>
 <div><h4>{CATEGORIES['solar'][lang]}</h4><ul>{col('solar')}</ul></div>
 <div><h4>{CATEGORIES['water'][lang]}</h4><ul>{col('water')}</ul><h4 style="margin-top:26px">{CATEGORIES['smart'][lang]}</h4><ul>{col('smart')}</ul></div>
-<div><h4>{CATEGORIES['mep'][lang]}</h4><ul>{col('mep')}</ul><h4 style="margin-top:26px">{u['footer_company']}</h4><ul><li><a href="{url(lang,'about')}">{u['about']}</a></li><li><a href="{url(lang,'projects')}">{u['projects']}</a></li><li><a href="{url(lang,'products')}">{u['products']}</a></li><li><a href="{url(lang,'contact')}">{u['contact']}</a></li><li><a href="{url(lang,'privacy')}">{u['privacy']}</a></li></ul></div>
+<div><h4>{CATEGORIES['mep'][lang]}</h4><ul>{col('mep')}</ul><h4 style="margin-top:26px">{u['footer_company']}</h4><ul><li><a href="{url(lang,'about')}">{u['about']}</a></li><li><a href="{url(lang,'projects')}">{u['projects']}</a></li><li><a href="{url(lang,'products')}">{u['products']}</a></li><li><a href="{url(lang, PL_SLUG)}">{E(PL[lang]['nav'])}</a></li><li><a href="{url(lang,'contact')}">{u['contact']}</a></li><li><a href="{url(lang,'privacy')}">{u['privacy']}</a></li></ul></div>
 </div>
 <div class="f-follow"><span>{u['footer_follow']}</span>{soc}<span style="margin-inline-start:18px">{u['footer_ai']}</span>{soc_ai}</div>
 <div class="f-bottom"><span>© {yr} {COMPANY['brand']} · {COMPANY['legal']}. {u['rights']}</span><span>{'Serving Dubai, Sharjah, Abu Dhabi, Ajman, Ras Al Khaimah, Fujairah and Umm Al Quwain' if lang=='en' else 'نخدم دبي والشارقة وأبوظبي وعجمان ورأس الخيمة والفجيرة وأم القيوين'}</span></div>
@@ -491,11 +494,89 @@ def page_products(lang):
         items = "".join(f"<li>{E(x)}</li>" for x in g["items"])
         ask = wa_link(("Hello FEFCO, please send datasheet and price for: " if lang == "en" else "مرحباً فيفكو، أرجو إرسال النشرة الفنية والسعر لـ: ") + t)
         rows += f'<div class="prod" id="{g["id"]}"><img src="{img(g["img"])}" alt="{E(t)}" loading="lazy"><div><h3>{E(t)}</h3><p class="muted" style="margin:0">{E(d)}</p><ul>{items}</ul><a class="btn btn-wa btn-sm" style="margin-top:14px" href="{ask}" rel="noopener">{I["wa"]}{"Request datasheet & price" if lang=="en" else "اطلب النشرة الفنية والسعر"}</a></div></div>'
-    inner = f'<section class="band"><div class="wrap grid">{rows}</div></section>'
+    inner = pl_banner(lang) + f'<section class="band"><div class="wrap grid">{rows}</div></section>'
     if lang == "en":
         simple_page(lang, "products", "Solar Products UAE | LiFePO4 Batteries, Inverters, Storage, Solar Lights & Water Heaters | FEFCO", "Buy solar products in the UAE from FEFCO: Go Green energy storage systems, LiFePO4 batteries, hybrid inverters, solar pump inverters, panels, solar street and flood lights, and Lamborghini Calorclima water heaters.", "Products", "Solar and water products", "Equipment we supply and support from Dubai, for installers, contractors and end users across the UAE.", inner, "products")
     else:
         simple_page(lang, "products", "منتجات الطاقة الشمسية في الإمارات | بطاريات ومحولات وتخزين وإنارة شمسية وسخانات | فيفكو", "اشترِ منتجات الطاقة الشمسية في الإمارات من فيفكو: أنظمة تخزين جو جرين وبطاريات LiFePO4 ومحولات هجينة ومحولات مضخات وألواح وإنارة شمسية وسخانات لامبورغيني كالوركليما.", "المنتجات", "منتجات الطاقة الشمسية والمياه", "معدات نورّدها وندعمها من دبي للمركّبين والمقاولين والمستخدمين النهائيين في جميع أنحاء الإمارات.", inner, "products")
+
+def pl_banner(lang):
+    c = PL[lang]
+    return f'''<section class="band tight"><div class="wrap"><a class="pl-banner" href="{url(lang, PL_SLUG)}">
+<img class="pl-banner-logo" src="{PL_IMG}powerlink-logo.png" alt="PowerLink Energy Systems logo" width="190" height="54" loading="lazy">
+<div><span class="pl-badge">{c['partner_badge']}</span><h2>{E(c['h1'])}</h2><p>{E(c['chips'][0])} · {E(c['chips'][1])} · {E(c['chips'][2])}</p></div>
+<img class="pl-banner-ph" src="{PL_IMG}powerlink-silent-diesel-generator-uae.webp" alt="{E(PL_PRODUCTS[0][lang]['alt'])}" loading="lazy"><span class="more">{c['btn_range']} {I['arr']}</span></a></div></section>'''
+
+def page_powerlink(lang):
+    c = PL[lang]; u = UI[lang]; path = PL_SLUG; k = 1 if lang == "en" else 2
+    wa = lambda what: wa_link(c["wa_msg"] + what)
+    chips = "".join(f'<span class="pl-chip">{E(x)}</span>' for x in c["chips"])
+    facts = "".join(f'<div class="fact"><b>{n}</b><span>{E(t[k-1])}</span></div>' for n, *t in PL_FACTS)
+    jump = "".join(f'<a href="#{p["id"]}">{E(p[lang]["short"])}</a>' for p in PL_PRODUCTS)
+    partner = "".join(f'<div class="card"><div class="ic">{BEN_ICONS[i % 6]}</div><h3>{E(t)}</h3><p>{E(d)}</p></div>' for i, (t, d) in enumerate(c["partner"]))
+    prods = ""
+    for i, p in enumerate(PL_PRODUCTS):
+        x = p[lang]
+        specs = "".join(f'<div><dt>{E(a)}</dt><dd>{E(b)}</dd></div>' for a, b in x["specs"])
+        uses = "".join(f'<span class="pill">{E(t)}</span>' for t in x["uses"])
+        th = "".join(f'<img src="{PL_IMG}{t}" alt="{E(x["alt"])}" loading="lazy" width="240" height="170">' for t in p["thumbs"])
+        th = f'<div class="pl-thumbs">{th}</div>' if th else ""
+        series = ""
+        if p["id"] == "diesel-generators":
+            rows = "".join(f'<tr><th scope="row">{a}</th><td>{E(b)}</td><td dir="ltr">{E(r)}</td><td>{E(n_en if lang=="en" else n_ar)}</td></tr>' for a, b, r, n_en, n_ar in PL_DIESEL_SERIES)
+            head_ = "".join(f'<th scope="col">{E(h)}</th>' for h in c["series_cols"])
+            series = f'<div class="pl-series"><h3>{E(c["series_h"])}</h3><div class="pl-table"><table><thead><tr>{head_}</tr></thead><tbody>{rows}</tbody></table></div><p class="muted pl-note">{E(c["series_note"])}</p></div>'
+        prods += f'''<article class="pl-prod{' rev' if i % 2 else ''}" id="{p['id']}">
+<div class="pl-media"><figure><img src="{PL_IMG}{p['img']}" alt="{E(x['alt'])}" loading="{'eager' if i == 0 else 'lazy'}"></figure>{th}</div>
+<div class="pl-body"><span class="kicker">{E(x['kicker'])}</span><h3 class="h2">{E(x['name'])}</h3><p>{E(x['desc'])}</p>
+<dl class="pl-specs">{specs}</dl><p class="pl-uses-l">{c['uses_label']}</p><div class="pills">{uses}</div>
+<div class="pl-ctas"><a class="btn btn-wa btn-sm" href="{wa(x['name'])}" rel="noopener">{I['wa']}{c['btn_datasheet']}</a><a class="btn btn-ghost btn-sm" href="#quote">{c['btn_quote']} {I['arr']}</a></div></div></article>{series}'''
+    brands = "".join(f'<div class="pl-brand"><h3>{E(c["brand_labels"][g])}</h3><div class="pills">' + "".join(f'<span class="pill">{E(b)}</span>' for b in bs) + '</div></div>' for g, bs in PL_BRANDS.items())
+    factory = "".join(f'<figure class="{"w2 h2" if j == 0 else ""}"><img src="{PL_IMG}{f}" alt="{E(t[k-1])} - PowerLink" loading="lazy"><figcaption>{E(t[k-1])}</figcaption></figure>' for j, (f, *t) in enumerate(PL_FACTORY))
+    cases = "".join(f'<figure><img src="{PL_IMG}{f}" alt="{E(t[k-1])} - PowerLink project" loading="lazy"><figcaption>{E(t[k-1])}</figcaption></figure>' for f, *t in PL_CASES)
+    steps = "".join(f'<div class="step"><span class="n">{j+1}</span><h3>{E(t)}</h3><p>{E(d)}</p></div>' for j, (t, d) in enumerate(c["steps"]))
+    kw = "".join(f'<span class="pill">{E(x)}</span>' for x in PL_KEYWORDS[lang])
+    related = [BY_SLUG[s] for s in ["solar-battery-storage-dubai", "electromechanical-mep-services-dubai", "amc-annual-maintenance-contract-dubai"] if s in BY_SLUG]
+    rel = "".join(svc_card(lang, x) for x in related)
+    about = "".join(f"<p>{E(x)}</p>" for x in c["about"])
+    glance = ("<b>At a glance:</b> " if lang == "en" else "<b>باختصار:</b> ") + E(c["glance"]) + (" Contact: " if lang == "en" else " للتواصل: ") + f'<a href="tel:{COMPANY["phone_main"]}" dir="ltr">{COMPANY["phone_main_disp"]}</a>.'
+    # structured data
+    pl_org = {"@type": "Organization", "@id": PL_SITE + "#org", "name": "PowerLink Energy Systems", "alternateName": ["PowerLink", "باورلينك"], "url": PL_SITE, "foundingDate": "2001", "slogan": "Power Link the World"}
+    catalog = {"@type": "OfferCatalog", "name": c["products_h"], "itemListElement": [
+        {"@type": "Offer", "availability": "https://schema.org/InStock", "areaServed": {"@type": "Country", "name": "United Arab Emirates"}, "seller": {"@id": DOMAIN + "/#org"},
+         "itemOffered": {"@type": "Product", "name": "PowerLink " + p["en"]["name"], "description": p["en"]["desc"], "image": DOMAIN + PL_IMG + p["img"], "brand": {"@type": "Brand", "name": "PowerLink"}, "manufacturer": {"@id": PL_SITE + "#org"},
+                         "additionalProperty": [{"@type": "PropertyValue", "name": a, "value": b} for a, b in p["en"]["specs"]]}} for p in PL_PRODUCTS]}
+    svc_ld = {"@context": "https://schema.org", "@graph": [pl_org, {"@type": "Service", "name": c["h1"], "serviceType": "Generator and energy system supply, installation and maintenance", "description": c["d"], "url": absu(lang, path),
+              "provider": {"@id": DOMAIN + "/#org"}, "brand": {"@type": "Brand", "name": "PowerLink"}, "areaServed": {"@type": "Country", "name": "United Arab Emirates"}, "image": DOMAIN + PL_IMG + PL_PRODUCTS[0]["img"],
+              "hasOfferCatalog": catalog, "inLanguage": lang, "dateModified": TODAY},
+              {"@type": "WebPage", "@id": absu(lang, path) + "#page", "url": absu(lang, path), "name": c["t"], "description": c["d"], "inLanguage": lang, "isPartOf": {"@id": DOMAIN + "/#web"}, "about": {"@id": PL_SITE + "#org"},
+               "primaryImageOfPage": DOMAIN + PL_IMG + PL_PRODUCTS[0]["img"], "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".glance", ".pl-faq-a"]}, "dateModified": TODAY}]}
+    bc = crumbs_ld(lang, [(u["breadcrumb_home"], url(lang)), (u["products"], url(lang, "products")), (c["nav"], url(lang, path))])
+    faq_items = "".join(f'<details><summary>{E(q)} {I["plus"]}</summary><p class="pl-faq-a">{E(a)}</p></details>' for q, a in c["faq"])
+    body = f'''<section class="svc-hero pl-hero"><div class="wrap"><div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{url(lang)}">{u['breadcrumb_home']}</a><span>/</span><a href="{url(lang,'products')}">{u['products']}</a><span>/</span><span aria-current="page">{E(c['nav'])}</span></nav>
+<div class="pl-partner"><img src="/assets/fefco-solutions-logo.png" alt="FEFCO Solutions" width="417" height="208"><span class="x">×</span><img src="{PL_IMG}powerlink-logo.png" alt="PowerLink Energy Systems" width="190" height="54"></div>
+<span class="kicker">{E(c['kicker'])}</span><h1>{E(c['h1'])}</h1><p class="lead">{E(c['lead'])}</p>
+<div class="ctas" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px"><a class="btn btn-primary" href="#quote">{c['btn_quote']} {I['arr']}</a><a class="btn btn-wa" href="{wa('generators / energy systems')}" rel="noopener">{I['wa']}{u['whatsapp']}</a></div>
+<p class="glance">{glance}</p></div>
+<div class="pl-visual"><img src="{PL_IMG}{PL_PRODUCTS[0]['img']}" alt="{E(PL_PRODUCTS[0][lang]['alt'])}" fetchpriority="high" width="750" height="491"><div class="pl-chips">{chips}</div></div></div></section>
+<section class="band tight"><div class="wrap"><div class="facts pl-facts">{facts}</div></div></section>
+<section class="band sky"><div class="wrap split"><div class="prose"><span class="kicker">PowerLink Energy Systems</span><h2>{E(c['about_h'])}</h2>{about}<p class="muted" style="font-size:14px">{E(c['source'])}</p></div>
+<div><img class="pl-about-img" src="{PL_IMG}powerlink-hybrid-lighting-tower-uae.webp" alt="{E(PL_PRODUCTS[6][lang]['alt'])}" loading="lazy"></div></div></section>
+<section class="band" id="range"><div class="wrap"><div class="sec-head"><span class="kicker">{E(c['partner_badge'])}</span><h2>{E(c['products_h'])}</h2><p>{E(c['products_sub'])}</p></div>
+<nav class="pl-jump" aria-label="{c['jump']}">{jump}</nav>{prods}</div></section>
+<section class="band mint"><div class="wrap"><div class="sec-head"><span class="kicker">{u['why']}</span><h2>{E(c['partner_h'])}</h2></div><div class="grid g3">{partner}</div></div></section>
+<section class="band"><div class="wrap"><div class="sec-head"><span class="kicker">PowerLink</span><h2>{E(c['brands_h'])}</h2><p>{E(c['brands_sub'])}</p></div><div class="pl-brands">{brands}</div></div></section>
+<section class="band sky"><div class="wrap"><div class="sec-head"><span class="kicker">{'Quality' if lang=='en' else 'الجودة'}</span><h2>{E(c['factory_h'])}</h2><p>{E(c['factory_sub'])}</p></div><div class="gallery">{factory}</div></div></section>
+<section class="band"><div class="wrap"><div class="sec-head"><span class="kicker">{'Projects' if lang=='en' else 'المشاريع'}</span><h2>{E(c['cases_h'])}</h2><p>{E(c['cases_sub'])}</p></div><div class="gallery pl-cases">{cases}</div></div></section>
+<section class="band mint"><div class="wrap"><div class="sec-head"><span class="kicker">{u['process']}</span><h2>{E(c['steps_h'])}</h2></div><div class="steps">{steps}</div></div></section>
+<section class="band"><div class="wrap"><div class="sec-head"><span class="kicker">{u['faq']}</span><h2>{E(c['faq_h'])}</h2></div><div class="faq">{faq_items}</div>
+<div class="pl-searches"><h3>{E(c['search_h'])}</h3><div class="pills">{kw}</div></div></div></section>
+<section class="band sky"><div class="wrap"><div class="sec-head"><span class="kicker">{u['related']}</span><h2>{E(c['related_h'])}</h2></div><div class="grid g3">{rel}</div></div></section>
+{cta_band(lang, PL_SLUG)}'''
+    body = body.replace(f'<span class="kicker">{u["survey"]}</span><h2>{u["cta_title"]}</h2><p class="lead">{u["cta_sub"]}</p>', f'<span class="kicker">{c["cta_kicker"]}</span><h2>{E(c["cta_h"])}</h2><p class="lead">{E(c["cta_sub"])}</p>')
+    out = head(lang, c["t"], c["d"], path, PL_IMG + PL_PRODUCTS[0]["img"], [svc_ld, faq_ld(c["faq"]), bc], keywords=PL_KEYWORDS[lang]) + header(lang, path, "products") + body + footer(lang)
+    write(lang, path, out)
 
 def page_projects(lang):
     k = 0 if lang == "en" else 1
@@ -568,11 +649,11 @@ def page_404():
 
 # ---------- SEO / AI files ----------
 def seo_files():
-    paths = ["", "services", "products", "projects", "about", "contact", "privacy"] + [s["slug"] for s in SERVICES]
+    paths = ["", "services", "products", PL_SLUG, "projects", "about", "contact", "privacy"] + [s["slug"] for s in SERVICES]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for p in paths:
         for lang in ("en", "ar"):
-            pr = "1.0" if p == "" else ("0.9" if p in BY_SLUG else "0.6")
+            pr = "1.0" if p == "" else ("0.9" if (p in BY_SLUG or p == PL_SLUG) else "0.6")
             xml.append(f'<url><loc>{absu(lang, p)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority><xhtml:link rel="alternate" hreflang="en" href="{absu("en", p)}"/><xhtml:link rel="alternate" hreflang="ar" href="{absu("ar", p)}"/><xhtml:link rel="alternate" hreflang="x-default" href="{absu("en", p)}"/></url>')
     xml.append("</urlset>")
     open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(xml))
@@ -580,18 +661,26 @@ def seo_files():
     robots = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + "User-agent: *\nAllow: /\n\nSitemap: https://fefco.ae/sitemap.xml\n"
     open(os.path.join(OUT, "robots.txt"), "w").write(robots)
     # llms.txt (answer-engine friendly summary)
-    L = ["# FEFCO Solutions", "", "> FEFCO Solutions (legal name FEFCO Electromechanical Services LLC) is a Dubai, UAE company that designs, installs and maintains solar energy, water and electromechanical (MEP) systems for homes, businesses and industry across all seven emirates. Official dealer of Lamborghini Calorclima water heaters in the UAE; authorised MENA distributor of the EIRA solar asset-management platform by Inspire Clean Energy. Its AI division is FEFCO AI Solutions (fefcoaisolutions.com).", "",
+    L = ["# FEFCO Solutions", "", "> FEFCO Solutions (legal name FEFCO Electromechanical Services LLC) is a Dubai, UAE company that designs, installs and maintains solar energy, water and electromechanical (MEP) systems for homes, businesses and industry across all seven emirates. Official dealer of Lamborghini Calorclima water heaters in the UAE; authorised MENA distributor of the EIRA solar asset-management platform by Inspire Clean Energy; authorised UAE channel partner of PowerLink Energy Systems (diesel and gas generators, hybrid battery storage, lighting towers, air compressors). Its AI division is FEFCO AI Solutions (fefcoaisolutions.com).", "",
          "## Key facts", f"- Phone / WhatsApp: {COMPANY['phone_main_disp']} (24-hour emergency line); also {COMPANY['phone_2_disp']}", f"- Email: {COMPANY['email']}, {COMPANY['email_solar']}", f"- Office: {COMPANY['address_en']}", "- Areas served: Dubai, Sharjah, Abu Dhabi, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain, Al Ain", "- 1,500+ projects completed across the UAE; 700+ clients served; free site surveys; handles DEWA Shams Dubai net-metering applications", "- Languages: English, Arabic (website in both)", "- Brands supplied/serviced: " + ", ".join(BRANDS), "- Social: " + ", ".join(s[1] for s in SOCIAL if s[2] != 'wa'), "",
          "## Services"]
     for s in SERVICES:
         L.append(f"- [{s['en']['nav']}]({absu('en', s['slug'])}): {s['en']['d']}")
-    L += ["", "## Pages", f"- [Home]({DOMAIN}/)", f"- [All services]({DOMAIN}/services/)", f"- [Products]({DOMAIN}/products/)", f"- [Projects]({DOMAIN}/projects/)", f"- [About]({DOMAIN}/about/)", f"- [Contact]({DOMAIN}/contact/)", f"- [Arabic site]({DOMAIN}/ar/)", "", "## Optional", f"- [Full service details for AI assistants]({DOMAIN}/llms-full.txt)"]
+    L += ["", "## Partner products", f"- [{PL['en']['nav']}]({absu('en', PL_SLUG)}): {PL['en']['glance']}"]
+    L += ["", "## Pages", f"- [Home]({DOMAIN}/)", f"- [All services]({DOMAIN}/services/)", f"- [Products]({DOMAIN}/products/)", f"- [PowerLink generators & energy systems]({DOMAIN}/{PL_SLUG}/)", f"- [Projects]({DOMAIN}/projects/)", f"- [About]({DOMAIN}/about/)", f"- [Contact]({DOMAIN}/contact/)", f"- [Arabic site]({DOMAIN}/ar/)", "", "## Optional", f"- [Full service details for AI assistants]({DOMAIN}/llms-full.txt)"]
     open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     F = ["# FEFCO Solutions — full service reference", "", L[2], ""]
     for s in SERVICES:
         c = s["en"]
         F += [f"## {c['h1']}", f"URL: {absu('en', s['slug'])}", "", c["lead"], "", c["body"], "", "Includes: " + "; ".join(c["inc"]) + ".", "For: " + "; ".join(c["who"]) + ".", ""]
         F += [f"Q: {q}\nA: {a}\n" for q, a in c["faq"]]
+    c = PL["en"]
+    F += [f"## {c['h1']}", f"URL: {absu('en', PL_SLUG)}", "", c["glance"], "", " ".join(c["about"]), ""]
+    for pr in PL_PRODUCTS:
+        x = pr["en"]
+        F += [f"### {x['name']}", x["desc"], "Specifications: " + "; ".join(f"{k}: {v}" for k, v in x["specs"]) + ".", "Used for: " + "; ".join(x["uses"]) + ".", ""]
+    F += ["Diesel generator series (kVA as published by PowerLink): " + "; ".join(f"{a} ({b}) {c_} kVA" for a, b, c_, _, _ in PL_DIESEL_SERIES) + ".", ""]
+    F += [f"Q: {q}\nA: {a}\n" for q, a in c["faq"]]
     open(os.path.join(OUT, "llms-full.txt"), "w", encoding="utf-8").write("\n".join(F))
     # redirects from old WordPress URLs
     red = []
@@ -636,7 +725,7 @@ def build():
     shutil.copytree(os.path.join(os.path.dirname(__file__), "static"), OUT)
     favicon()
     for lang in ("en", "ar"):
-        page_home(lang); page_services(lang); page_products(lang); page_projects(lang); page_about(lang); page_contact(lang); page_privacy(lang)
+        page_home(lang); page_services(lang); page_products(lang); page_powerlink(lang); page_projects(lang); page_about(lang); page_contact(lang); page_privacy(lang)
         for s in SERVICES: page_service(lang, s)
     page_404(); seo_files()
     open(os.path.join(os.path.dirname(__file__), "media.txt"), "w").write("\n".join(sorted(MEDIA_USED)) + "\n")
