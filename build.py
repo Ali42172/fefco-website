@@ -214,10 +214,10 @@ def footer(lang):
 <div><h4>{CATEGORIES['water'][lang]}</h4><ul>{col('water')}</ul><h4 style="margin-top:26px">{CATEGORIES['smart'][lang]}</h4><ul>{col('smart')}</ul></div>
 <div><h4>{CATEGORIES['mep'][lang]}</h4><ul>{col('mep')}</ul><h4 style="margin-top:26px">{u['footer_company']}</h4><ul><li><a href="{url(lang,'about')}">{u['about']}</a></li><li><a href="{url(lang,'projects')}">{u['projects']}</a></li><li><a href="{url(lang,'products')}">{u['products']}</a></li><li><a href="{url(lang, PL_SLUG)}">{E(PL[lang]['nav'])}</a></li><li><a href="{url(lang,'contact')}">{u['contact']}</a></li><li><a href="{url(lang,'privacy')}">{u['privacy']}</a></li></ul></div>
 </div>
-<div class="f-follow"><span>{u['footer_follow']}</span>{soc}<span style="margin-inline-start:18px">{u['footer_ai']}</span>{soc_ai}</div>
+<div class="f-follow"><div class="grp"><span>{u['footer_follow']}</span>{soc}</div><div class="grp"><span>{u['footer_ai']}</span>{soc_ai}</div></div>
 <div class="f-bottom"><span>© {yr} {COMPANY['brand']} · {COMPANY['legal']}. {u['rights']}</span><span>{'Serving Dubai, Sharjah, Abu Dhabi, Ajman, Ras Al Khaimah, Fujairah and Umm Al Quwain' if lang=='en' else 'نخدم دبي والشارقة وأبوظبي وعجمان ورأس الخيمة والفجيرة وأم القيوين'}</span></div>
 </div></footer>
-<a class="fab" href="{wa_link()}" rel="noopener">{I['wa']}{'Chat on WhatsApp' if lang=='en' else 'تحدث عبر واتساب'}</a>
+<a class="fab" href="{wa_link()}" rel="noopener" aria-label="{'Chat on WhatsApp' if lang=='en' else 'تحدث عبر واتساب'}">{I['wa']}<span class="t">{'Chat on WhatsApp' if lang=='en' else 'تحدث عبر واتساب'}</span></a>
 <nav class="mbar" aria-label="Quick contact"><a class="c" href="tel:{COMPANY['phone_main']}">{I['phone']}{u['call']}</a><a class="w" href="{wa_link()}" rel="noopener">{I['wa']}WhatsApp</a><a class="q" href="#quote">{'Free quote' if lang=='en' else 'عرض سعر مجاني'}</a></nav>
 <script src="/assets/site.js?v={V_JS}" defer></script>
 </body></html>'''
@@ -380,7 +380,7 @@ def page_home(lang):
         panels += f'<div class="tabpanel" role="tabpanel" id="p-{c}" aria-labelledby="t-{c}"{"" if i==0 else " hidden"}><div><h3>{CATEGORIES[c][lang]}</h3><p class="muted">{cat_desc[lang][c]}</p><div class="svc-list">{links}</div></div><figure><img src="{img(cat_img[c])}" alt="{CATEGORIES[c][lang]}" loading="lazy"></figure></div>'
     featured = "".join(svc_card(lang, BY_SLUG[s]) for s in FEATURED)
     steps = "".join(f'<div class="step"><span class="n">{i+1}</span><h3>{t}</h3><p>{d}</p></div>' for i, (t, d) in enumerate(PROCESS["install"][lang]))
-    facts = "".join(f'<div class="fact"><b>{n}</b><span>{t}</span></div>' for n, t in FACTS[lang])
+    facts = "".join(f'<div class="fact"><b><bdi>{n}</bdi></b><span>{t}</span></div>' for n, t in FACTS[lang])
     gal = "".join(f'<figure class="{c}"><img src="{img(p)}" alt="{cap[0 if lang=="en" else 1]}" loading="lazy"><figcaption>{cap[0 if lang=="en" else 1]}</figcaption></figure>' for p, c, cap in PROJECTS)
     pts = "".join(f'<li>{I["check"]}<span>{p}</span></li>' for p in h["lead_pts"])
     segs = "".join(f'<div class="card"><div class="ic">{BEN_ICONS[i]}</div><h3>{t}</h3><p>{d}</p></div>' for i, (t, d) in enumerate(h["segs"]))
@@ -510,8 +510,8 @@ def pl_banner(lang):
 def page_powerlink(lang):
     c = PL[lang]; u = UI[lang]; path = PL_SLUG; k = 1 if lang == "en" else 2
     wa = lambda what: wa_link(c["wa_msg"] + what)
-    chips = "".join(f'<span class="pl-chip">{E(x)}</span>' for x in c["chips"])
-    facts = "".join(f'<div class="fact"><b>{n}</b><span>{E(t[k-1])}</span></div>' for n, *t in PL_FACTS)
+    chips = "".join('<span class="pl-chip">' + __import__("re").sub(r"(\d[\d,–\s]*\s?(?:kVA|kW))", r'<bdi dir="ltr">\1</bdi>', E(x)) + '</span>' for x in c["chips"])
+    facts = "".join(f'<div class="fact"><b><bdi>{n}</bdi></b><span>{E(t[k-1])}</span></div>' for n, *t in PL_FACTS)
     jump = "".join(f'<a href="#{p["id"]}">{E(p[lang]["short"])}</a>' for p in PL_PRODUCTS)
     partner = "".join(f'<div class="card"><div class="ic">{BEN_ICONS[i % 6]}</div><h3>{E(t)}</h3><p>{E(d)}</p></div>' for i, (t, d) in enumerate(c["partner"]))
     prods = ""
@@ -523,7 +523,8 @@ def page_powerlink(lang):
         th = f'<div class="pl-thumbs">{th}</div>' if th else ""
         series = ""
         if p["id"] == "diesel-generators":
-            rows = "".join(f'<tr><th scope="row">{a}</th><td>{E(b)}</td><td dir="ltr">{E(r)}</td><td>{E(n_en if lang=="en" else n_ar)}</td></tr>' for a, b, r, n_en, n_ar in PL_DIESEL_SERIES)
+            cl = c["series_cols"]
+            rows = "".join(f'<tr><th scope="row">{a}</th><td data-l="{E(cl[1])}">{E(b)}</td><td data-l="{E(cl[2])}"><span dir="ltr">{E(r)}</span></td><td data-l="{E(cl[3])}">{E(n_en if lang=="en" else n_ar)}</td></tr>' for a, b, r, n_en, n_ar in PL_DIESEL_SERIES)
             head_ = "".join(f'<th scope="col">{E(h)}</th>' for h in c["series_cols"])
             series = f'<div class="pl-series"><h3>{E(c["series_h"])}</h3><div class="pl-table"><table><thead><tr>{head_}</tr></thead><tbody>{rows}</tbody></table></div><p class="muted pl-note">{E(c["series_note"])}</p></div>'
         prods += f'''<article class="pl-prod{' rev' if i % 2 else ''}" id="{p['id']}">
@@ -606,7 +607,7 @@ def page_about(lang):
         title, desc, h1, lead = "من نحن | فيفكو سوليوشنز للطاقة الشمسية والمياه والأعمال الكهروميكانيكية في دبي", "تعرف على فيفكو سوليوشنز (فيفكو للخدمات الكهروميكانيكية ذ.م.م): شركة في دبي للطاقة الشمسية وسخانات المياه الشمسية وأنظمة المياه والأعمال الكهروميكانيكية والصيانة في الإمارات، ولها قسم للذكاء الاصطناعي.", "من نحن", "شركة طاقة ومياه وأعمال كهروميكانيكية في دبي، قائمة على إتقان العمل والبقاء مع العملاء على المدى الطويل."
         ai = f'<p>كما تدير فيفكو <a href="{AI_SITE}">فيفكو للذكاء الاصطناعي</a>، قسم الأتمتة بالذكاء الاصطناعي والتسويق الرقمي، الذي يبني وكلاء الذكاء الاصطناعي والمواقع والحملات للشركات في الإمارات.</p>'
     vcards = "".join(f'<div class="card"><div class="ic">{BEN_ICONS[i]}</div><h3>{t}</h3><p>{d}</p></div>' for i, (t, d) in enumerate(vals))
-    facts = "".join(f'<div class="fact"><b>{n}</b><span>{t}</span></div>' for n, t in FACTS[lang])
+    facts = "".join(f'<div class="fact"><b><bdi>{n}</bdi></b><span>{t}</span></div>' for n, t in FACTS[lang])
     pts = "".join(f'<li>{I["check"]}<span>{p}</span></li>' for p in h["lead_pts"])
     inner = f'''<section class="band"><div class="wrap split" style="align-items:center"><div class="prose"><span class="kicker">{'Our story' if lang=='en' else 'قصتنا'}</span><h2>{'Solar, water and MEP under one roof' if lang=='en' else 'الطاقة الشمسية والمياه والأعمال الكهروميكانيكية تحت سقف واحد'}</h2><p>{story}</p>{ai}</div>
 <div class="gallery" style="grid-template-columns:1fr 1fr;grid-auto-rows:200px"><figure class="w2"><img src="{img('2023/09/20210621_171528.jpg')}" alt="FEFCO office" loading="lazy"></figure><figure><img src="{img('2024/05/repair1.jpeg')}" alt="" loading="lazy"></figure><figure><img src="{img('2023/09/solar11-scaled.jpg')}" alt="" loading="lazy"></figure></div></div></section>
